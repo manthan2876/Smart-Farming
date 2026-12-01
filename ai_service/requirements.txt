@@ -29,7 +29,7 @@ huggingface_hub>=0.28.0,<=2.2.0  # Python 3.10 compatibility for Hugging Face Sp
 # Audio & Speech (Neural Indian Voices)
 edge-tts>=7.3.1
 soundfile>=0.12.1
-scipy>=1.13.0
+scipy>=1.18.1
 
 # LLM Advisory Synthesis (Llama-3.3-70B Flagship)
 groq>=0.9.0
