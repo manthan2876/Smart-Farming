@@ -47,6 +47,28 @@ from ui.gradio_handlers import (
 
 import gradio as gr
 
+
+def _patch_gradio_json_schema() -> None:
+    """Guard gradio_client against boolean JSON schemas (additionalProperties: true/false)."""
+    try:
+        import gradio_client.utils as _gc_utils
+
+        _orig_parse = getattr(_gc_utils, "_json_schema_to_python_type", None)
+        if callable(_orig_parse) and not getattr(_orig_parse, "_sf_patched", False):
+
+            def _safe_parse(schema, defs=None):
+                if isinstance(schema, bool):
+                    return "Any" if schema else "None"
+                return _orig_parse(schema, defs)
+
+            _safe_parse._sf_patched = True  # type: ignore[attr-defined]
+            _gc_utils._json_schema_to_python_type = _safe_parse
+    except Exception:
+        pass
+
+
+_patch_gradio_json_schema()
+
 logger = logging.getLogger("smart_farming_app")
 
 START_TIME = time.time()
