@@ -43,6 +43,12 @@ updates:
         versions: [">= 1.16.0"]
       - dependency-name: "accelerate"
         versions: [">= 1.16.0"]
+      - dependency-name: "pydantic-settings"
+        versions: [">= 2.16.0"]
+      - dependency-name: "opencv-python-headless"
+        versions: [">= 5.0.0"]
+      - dependency-name: "gradio"
+        versions: [">= 6.0.0"]
 
   - package-ecosystem: pub
     directory: /mobile
