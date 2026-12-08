@@ -183,3 +183,41 @@ def test_init_db_handle_new_user_is_hardened() -> None:
     assert "raw_user_meta_data->>'role'" not in src
 
 
+def test_rls_migration_and_sql_cover_all_public_tables(monkeypatch) -> None:
+    import importlib.util
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    backend_dir = Path(__file__).resolve().parents[1]
+    mig_path = backend_dir / "alembic" / "versions" / "0004_enable_rls.py"
+    spec = importlib.util.spec_from_file_location("mig_0004_enable_rls", mig_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    executed: list[str] = []
+    fake_bind = SimpleNamespace(dialect=SimpleNamespace(name="postgresql"))
+    monkeypatch.setattr(mod.op, "get_bind", lambda: fake_bind)
+    monkeypatch.setattr(mod.op, "execute", lambda sql: executed.append(str(sql)))
+    monkeypatch.setattr(mod, "_has_service_role", lambda _bind: True)
+    monkeypatch.setattr(mod, "_public_tables", lambda _bind: ["alembic_version", "farms", "users"])
+
+    mod.upgrade()
+    assert 'ALTER TABLE public."alembic_version" ENABLE ROW LEVEL SECURITY;' in executed
+    assert 'ALTER TABLE public."users" ENABLE ROW LEVEL SECURITY;' in executed
+    assert any(
+        'CREATE POLICY "service_role_full_access" ON public."users" FOR ALL TO service_role' in stmt
+        for stmt in executed
+    )
+
+    executed.clear()
+    mod.downgrade()
+    assert 'DROP POLICY IF EXISTS "service_role_full_access" ON public."users";' in executed
+    assert 'ALTER TABLE public."users" DISABLE ROW LEVEL SECURITY;' in executed
+
+    sql_text = (backend_dir / "scripts" / "setup_supabase_auth.sql").read_text(encoding="utf-8")
+    assert "ENABLE ROW LEVEL SECURITY" in sql_text
+    assert "schemaname = 'public'" in sql_text
+
+
+

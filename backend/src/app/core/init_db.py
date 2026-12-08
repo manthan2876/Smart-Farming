@@ -303,6 +303,33 @@ def initialize_database() -> None:
     except Exception as exc:
         print(f"[InitDB] Alembic migration note: {exc}")
 
+    # 4. Ensure PostgreSQL Row Level Security (RLS) is enabled across all public tables
+    if not is_sqlite:
+        try:
+            with engine.begin() as conn:
+                conn.execute(text("""
+                    DO $$
+                    DECLARE
+                      r record;
+                    BEGIN
+                      FOR r IN
+                        SELECT tablename FROM pg_tables WHERE schemaname = 'public'
+                      LOOP
+                        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', r.tablename);
+                        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+                          EXECUTE format('DROP POLICY IF EXISTS "service_role_full_access" ON public.%I', r.tablename);
+                          EXECUTE format(
+                            'CREATE POLICY "service_role_full_access" ON public.%I FOR ALL TO service_role USING (true) WITH CHECK (true)',
+                            r.tablename
+                          );
+                        END IF;
+                      END LOOP;
+                    END;
+                    $$;
+                """))
+        except Exception as rls_err:
+            logger.debug("RLS enforcement note: %s", rls_err)
+
     print("Smart Farming database tables and columns are ready.")
 
 

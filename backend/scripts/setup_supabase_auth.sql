@@ -86,3 +86,27 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+-- 4. Enable Row Level Security (RLS) on every table in public schema.
+-- Client Data API roles (anon, authenticated) have no permissive policies and are denied by default;
+-- the FastAPI backend (postgres / service_role) bypasses RLS and handles authorization explicitly.
+DO $$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN
+    SELECT tablename
+    FROM pg_tables
+    WHERE schemaname = 'public'
+  LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', r.tablename);
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+      EXECUTE format('DROP POLICY IF EXISTS "service_role_full_access" ON public.%I', r.tablename);
+      EXECUTE format(
+        'CREATE POLICY "service_role_full_access" ON public.%I FOR ALL TO service_role USING (true) WITH CHECK (true)',
+        r.tablename
+      );
+    END IF;
+  END LOOP;
+END;
+$$;
