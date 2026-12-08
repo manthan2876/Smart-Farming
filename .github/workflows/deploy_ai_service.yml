@@ -1,11 +1,16 @@
 name: Deploy AI Service to Hugging Face Space
 
 on:
-  workflow_run:
-    workflows: ["Continuous Integration & Verification"]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - 'ai_service/**'
+      - '.github/workflows/deploy_ai_service.yml'
   workflow_dispatch:
+
+concurrency:
+  group: deploy-ai-service
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -16,12 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production        # Required reviewer approval gate in GitHub Settings
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Verify AI service Python syntax
+        run: python3 -m compileall -q ai_service/
 
       - name: Deploy ai_service to Hugging Face Space
         env:

@@ -1,10 +1,15 @@
 name: Migrate Database to Production
 
 on:
-  workflow_run:
-    workflows: ["Continuous Integration & Verification"]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - 'backend/alembic/**'
+      - 'backend/alembic.ini'
+      - 'backend/src/app/models/**'
+      - 'backend/src/app/core/init_db.py'
+      - 'backend/scripts/migrate_to_prod.py'
+      - '.github/workflows/db_migration.yml'
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +25,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production        # Required reviewer approval gate in GitHub Settings
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

@@ -3,8 +3,20 @@ name: "CodeQL Advanced Security Analysis"
 on:
   push:
     branches: [main]
+    paths:
+      - 'backend/**'
+      - 'ai_service/**'
+      - 'frontend/**'
+      - 'tools/**'
+      - '.github/workflows/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'backend/**'
+      - 'ai_service/**'
+      - 'frontend/**'
+      - 'tools/**'
+      - '.github/workflows/**'
   schedule:
     - cron: '0 3 * * 1'
 
@@ -17,14 +29,78 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  detect-languages:
+    name: Detect Scoped CodeQL Languages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      languages: ${{ steps.filter.outputs.languages }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compute CodeQL language matrix
+        id: filter
+        run: |
+          python3 - << 'EOF'
+          import json, os, subprocess
+
+          event = os.environ.get("GITHUB_EVENT_NAME", "")
+          if event in ("schedule", "workflow_dispatch"):
+              langs = ["python", "javascript-typescript", "actions"]
+          else:
+              if event == "pull_request":
+                  base = os.environ.get("BASE_SHA", "")
+                  head = os.environ.get("HEAD_SHA", "HEAD")
+                  diff_range = f"{base}...{head}" if base else "HEAD~1..HEAD"
+              else:
+                  before = os.environ.get("BEFORE_SHA", "")
+                  head = os.environ.get("HEAD_SHA", "HEAD")
+                  before_ok = (
+                      bool(before)
+                      and set(before) != {"0"}
+                      and subprocess.run(["git", "cat-file", "-e", before], capture_output=True).returncode == 0
+                  )
+                  if not before_ok:
+                      langs = ["python", "javascript-typescript", "actions"]
+                      diff_range = ""
+                  else:
+                      diff_range = f"{before}..{head}"
+
+              if diff_range:
+                  files = subprocess.check_output(["git", "diff", "--name-only", diff_range], text=True).splitlines()
+                  if any(f == ".github/workflows/codeql.yml" for f in files):
+                      langs = ["python", "javascript-typescript", "actions"]
+                  else:
+                      langs = []
+                      if any(f.startswith(("backend/", "ai_service/")) for f in files):
+                          langs.append("python")
+                      if any(f.startswith(("frontend/", "tools/")) for f in files):
+                          langs.append("javascript-typescript")
+                      if any(f.startswith(".github/workflows/") for f in files):
+                          langs.append("actions")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"languages={json.dumps(langs)}\n")
+          print("Scoped CodeQL languages:", langs)
+          EOF
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+
   analyze:
     name: CodeQL (${{ matrix.language }})
+    needs: detect-languages
+    if: ${{ needs.detect-languages.outputs.languages != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        language: ['python', 'javascript-typescript', 'actions']
+        language: ${{ fromJSON(needs.detect-languages.outputs.languages) }}
 
     steps:
       - name: Checkout repository
