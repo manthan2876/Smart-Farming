@@ -2,7 +2,7 @@
 fastapi>=0.151.0
 gradio>=5.16.0,<6.0.0  # Matches Hugging Face Space sdk_version: 5.16.0
 uvicorn[standard]>=0.54.0
-python-multipart>=0.0.32
+python-multipart>=0.0.34
 pydantic>=2.9.2,<=2.10.6  # gradio 5.16.0 / gradio-client 1.7.0 crashes on >=2.11 boolean additionalProperties schemas
 pydantic-settings>=2.7.1,<=2.15.0  # Python 3.10 compatibility for Hugging Face Spaces (>=2.16 requires Python >=3.11)
 httpx>=0.28.1
