@@ -14,10 +14,11 @@ BACKEND_ROOT = Path(__file__).resolve().parents[3]
 
 _env_file_name = os.getenv("ENV_FILE") or (".env.production" if os.getenv("ENVIRONMENT") == "production" else ".env")
 _env_path = BACKEND_ROOT / _env_file_name
-if _env_path.exists():
-    load_dotenv(_env_path, override=True)
-else:
-    load_dotenv(BACKEND_ROOT / ".env")
+if os.getenv("PYTHON_DOTENV_DISABLED", "").lower() not in ("true", "1"):
+    if _env_path.exists():
+        load_dotenv(_env_path, override=True)
+    else:
+        load_dotenv(BACKEND_ROOT / ".env")
 
 class Settings(BaseSettings):
     SECRET_KEY: str = Field(default="dev-secret-key-change-me") 
@@ -278,6 +279,7 @@ class Settings(BaseSettings):
         }
         env = (self.ENVIRONMENT or "development").strip().lower()
         if env in ("production", "staging"):
+            self.DEBUG = False
             jwt_key = (self.JWT_SECRET_KEY or "").strip()
             if not jwt_key or jwt_key in insecure_keys or len(jwt_key) < 32:
                 raise ValueError(

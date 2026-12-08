@@ -26,6 +26,8 @@ _disease_model_lru: OrderedDict[str, Any] = OrderedDict()
 try:
     from core.config import settings
     DEVICE = settings.DEVICE
+    if hasattr(torch, "set_num_threads") and DEVICE == "cpu":
+        torch.set_num_threads(settings.CPU_THREADS)
 except Exception:
     DEVICE = "cpu"
 

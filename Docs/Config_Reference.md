@@ -253,7 +253,7 @@ When client GPS coordinates are omitted or unavailable, the backend uses these a
 
 | Variable | Type | Example | Description |
 |---|---|---|---|
-| `VITE_API_URL` | string | `https://smart-farming-backend.onrender.com` | Backend API base URL consumed by the Fetch wrapper in `frontend/src/api/client.ts`. |
+| `VITE_API_URL` | string | `https://smart-farming-backend-kkty.onrender.com` | Backend API base URL consumed by the Fetch wrapper in `frontend/src/api/client.ts`. |
 | `VITE_SUPABASE_URL` | string | `https://<ref>.supabase.co` | Supabase project URL for authentication and asset storage. |
 | `VITE_SUPABASE_ANON_KEY` | string | `<ANON_KEY>` | Supabase anonymous public key. |
 

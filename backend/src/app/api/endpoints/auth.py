@@ -404,7 +404,7 @@ def _cookie_settings(request: Request | None = None) -> dict[str, Any]:
     cookies MUST use SameSite=None and Secure=True to be accepted by modern browsers.
     In local HTTP development, SameSite=Lax and Secure=False avoids browser rejection.
     """
-    is_prod = getattr(settings, "ENVIRONMENT", "development") == "production"
+    is_prod = (getattr(settings, "ENVIRONMENT", "development") or "").strip().lower() in ("production", "staging")
     is_https = False
     if request:
         proto = request.headers.get("x-forwarded-proto") or request.url.scheme

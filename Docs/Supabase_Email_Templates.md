@@ -92,7 +92,7 @@ To apply them in your Supabase project:
       </div>
       <div class="footer">
         <strong>Smart Farming Platform</strong> &bull; IT452 Minor Project &bull; SIH 25099<br>
-        BVM Engineering College, Gujarat, India<br>
+        Department of Information Technology, CSPIT, CHARUSAT University, Gujarat, India<br>
         This is an automated system message. Please do not reply directly to this email.
       </div>
     </div>
@@ -177,7 +177,7 @@ To apply them in your Supabase project:
       </div>
       <div class="footer">
         <strong>Smart Farming Platform</strong> &bull; IT452 Minor Project &bull; SIH 25099<br>
-        BVM Engineering College, Gujarat, India<br>
+        Department of Information Technology, CSPIT, CHARUSAT University, Gujarat, India<br>
         This is an automated system message. Please do not reply directly to this email.
       </div>
     </div>
@@ -259,7 +259,7 @@ To apply them in your Supabase project:
       </div>
       <div class="footer">
         <strong>Smart Farming Platform</strong> &bull; IT452 Minor Project &bull; SIH 25099<br>
-        BVM Engineering College, Gujarat, India<br>
+        Department of Information Technology, CSPIT, CHARUSAT University, Gujarat, India<br>
         This is an automated system message. Please do not reply directly to this email.
       </div>
     </div>
@@ -361,7 +361,7 @@ To apply them in your Supabase project:
       </div>
       <div class="footer">
         <strong>Smart Farming Platform</strong> &bull; IT452 Minor Project &bull; SIH 25099<br>
-        BVM Engineering College, Gujarat, India<br>
+        Department of Information Technology, CSPIT, CHARUSAT University, Gujarat, India<br>
         This is an automated system message. Please do not reply directly to this email.
       </div>
     </div>
@@ -443,7 +443,7 @@ To apply them in your Supabase project:
       </div>
       <div class="footer">
         <strong>Smart Farming Platform</strong> &bull; IT452 Minor Project &bull; SIH 25099<br>
-        BVM Engineering College, Gujarat, India<br>
+        Department of Information Technology, CSPIT, CHARUSAT University, Gujarat, India<br>
         This is an automated system message. Please do not reply directly to this email.
       </div>
     </div>
@@ -513,7 +513,7 @@ To apply them in your Supabase project:
       </div>
       <div class="footer">
         <strong>Smart Farming Platform</strong> &bull; IT452 Minor Project &bull; SIH 25099<br>
-        BVM Engineering College, Gujarat, India<br>
+        Department of Information Technology, CSPIT, CHARUSAT University, Gujarat, India<br>
         This is an automated system message. Please do not reply directly to this email.
       </div>
     </div>

@@ -19,6 +19,11 @@ def health() -> HealthResponse:
     return HealthResponse(status="ok", service="smart-farming-backend")
 
 
+@router.head("/health", include_in_schema=False)
+def health_head() -> Response:
+    return Response(status_code=200)
+
+
 @router.get("/ready", response_model=HealthResponse)
 def readiness(request: Request, session: Session = Depends(get_session)) -> HealthResponse:
     try:
@@ -33,6 +38,12 @@ def readiness(request: Request, session: Session = Depends(get_session)) -> Heal
             raise HTTPException(status_code=503, detail="Worker queue is not ready.")
 
     return HealthResponse(status="ok", service="smart-farming-backend")
+
+
+@router.head("/ready", include_in_schema=False)
+def readiness_head(request: Request, session: Session = Depends(get_session)) -> Response:
+    readiness(request, session)
+    return Response(status_code=200)
 
 
 @router.get("/queue-health", response_model=QueueHealthResponse)

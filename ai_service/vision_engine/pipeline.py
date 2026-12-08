@@ -4,11 +4,14 @@ pipeline.py — Pure Computer Vision Pipeline Orchestrator for model_service
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from typing import Any
 import yaml
 import numpy as np
+
+os.environ.setdefault("NO_ALBUMENTATIONS_UPDATE", "1")
 
 from .stages.preprocessing import OpenCVPreprocessorService
 from .stages.crop_identifier import predict_crop

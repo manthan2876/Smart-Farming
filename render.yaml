@@ -16,6 +16,8 @@ services:
         value: production
       - key: DEBUG
         value: "false"
+      - key: SECRET_KEY
+        generateValue: true
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS

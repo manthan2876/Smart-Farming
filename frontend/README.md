@@ -50,7 +50,7 @@ Configure these in `frontend/.env` (local) or Vercel project environment variabl
 
 | Variable | Description | Example |
 |---|---|---|
-| `VITE_API_URL` | Backend REST API gateway base URL | `https://smart-farming-backend.onrender.com` |
+| `VITE_API_URL` | Backend REST API gateway base URL | `https://smart-farming-backend-kkty.onrender.com` |
 | `VITE_SUPABASE_URL` | Supabase project URL for authentication & storage | `https://<ref>.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anonymous public key | `your_supabase_anon_public_key` |
 

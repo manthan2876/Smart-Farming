@@ -29,10 +29,11 @@ def _find_env_file() -> Path | None:
 
 
 env_file = _find_env_file()
-if env_file:
-    load_dotenv(env_file)
-else:
-    load_dotenv()
+if os.getenv("PYTHON_DOTENV_DISABLED", "").lower() not in ("true", "1"):
+    if env_file:
+        load_dotenv(env_file)
+    else:
+        load_dotenv()
 
 
 def sanitize_db_url(url: str | None) -> str:
@@ -91,7 +92,10 @@ def get_db_connect_args(url: str) -> dict[str, Any]:
         try:
             parsed = urlparse(url)
             hostname = parsed.hostname
-            if hostname and hostname not in ("localhost", "127.0.0.1", "0.0.0.0") and "hostaddr=" not in url:
+            local_hosts = ("localhost", "127.0.0.1", "0.0.0.0", "postgres", "postgres-staging")
+            if hostname and hostname not in local_hosts and "sslmode=" not in url.lower():
+                connect_args.setdefault("sslmode", "require")
+            if hostname and hostname not in local_hosts and "hostaddr=" not in url:
                 import socket
                 try:
                     socket.gethostbyname(hostname)

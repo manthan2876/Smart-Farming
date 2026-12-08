@@ -14,10 +14,6 @@ except ImportError:
     except ImportError:
         class BaseSettings:  # type: ignore
             pass
-try:
-    import torch
-except Exception:
-    torch = None
 
 AI_SERVICE_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = AI_SERVICE_DIR.parent
@@ -30,12 +26,16 @@ def _detect_device() -> str:
     # REST API endpoints (/vision, /translation, /advisory) must run on CPU to avoid CUDA resource locks.
     if os.getenv("SPACES_ZERO_GPU"):
         return "cpu"
-    if torch and hasattr(torch, "cuda") and torch.cuda.is_available():
-        try:
+    # Skip importing heavy PyTorch stack on CPU-only hosts during lightweight /health startup
+    if not os.path.exists("/dev/nvidia0") and not os.getenv("CUDA_VISIBLE_DEVICES"):
+        return "cpu"
+    try:
+        import torch
+        if hasattr(torch, "cuda") and torch.cuda.is_available():
             torch.zeros(1, device="cuda")
             return "cuda"
-        except Exception:
-            return "cpu"
+    except Exception:
+        return "cpu"
     return "cpu"
 
 
@@ -81,7 +81,3 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-
-# Configure PyTorch CPU threading
-if torch and hasattr(torch, "set_num_threads") and settings.DEVICE == "cpu":
-    torch.set_num_threads(settings.CPU_THREADS)

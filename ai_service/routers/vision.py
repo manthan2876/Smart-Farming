@@ -4,11 +4,7 @@ ai_service/routers/vision.py — Vision API router (Crop, Disease & Pest Inferen
 
 from __future__ import annotations
 
-import cv2
-import numpy as np
 from fastapi import APIRouter, File, HTTPException, UploadFile, status
-
-from vision_engine.pipeline import run_vision_pipeline
 
 router = APIRouter()
 
@@ -25,6 +21,10 @@ def vision_health():
 @router.post("/predict")
 async def predict_image(file: UploadFile = File(...)):
     try:
+        import cv2
+        import numpy as np
+        from vision_engine.pipeline import run_vision_pipeline
+
         content = await file.read()
         nparr = np.frombuffer(content, np.uint8)
         image_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)

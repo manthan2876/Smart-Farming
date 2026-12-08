@@ -37,6 +37,12 @@ updates:
     ignore:
       - dependency-name: "torch"
         versions: ["> 2.13.0"]
+      - dependency-name: "torchvision"
+        versions: [">= 0.29.0"]
+      - dependency-name: "scipy"
+        versions: [">= 1.16.0"]
+      - dependency-name: "accelerate"
+        versions: [">= 1.16.0"]
 
   - package-ecosystem: pub
     directory: /mobile
@@ -57,3 +63,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "postgres"
+        versions: [">= 19.0.0"]

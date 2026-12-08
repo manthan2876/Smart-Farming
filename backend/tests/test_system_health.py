@@ -45,13 +45,26 @@ class FakeSession:
         return FakeQuery()
 
 
-app.dependency_overrides[get_session] = FakeSession
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _override_session():
+    prev = app.dependency_overrides.get(get_session)
+    app.dependency_overrides[get_session] = FakeSession
+    yield
+    if prev is not None:
+        app.dependency_overrides[get_session] = prev
+    else:
+        app.dependency_overrides.pop(get_session, None)
 
 
 def test_health_and_crops() -> None:
     client = TestClient(app)
 
     assert client.get("/health").json()["status"] == "ok"
+    assert client.head("/health").status_code == 200
+    assert client.head("/ready").status_code == 200
     assert client.get("/api/v1/health").json()["status"] == "ok"
     response = client.get("/crops")
 
@@ -139,5 +152,34 @@ def test_admin_metrics_endpoint() -> None:
     assert "processing_duration" in data
     assert "failures" in data
     assert "expert_metrics" in data
+
+
+def test_production_settings_clamp_debug_and_enforce_ssl() -> None:
+    from app.core.config import Settings
+    from app.core.session import get_db_connect_args
+
+    prod = Settings(
+        ENVIRONMENT="production",
+        DEBUG=True,
+        SECRET_KEY="a" * 32,
+        JWT_SECRET_KEY="b" * 32,
+    )
+    assert prod.DEBUG is False
+
+    remote_args = get_db_connect_args("postgresql://postgres:pw@aws-0-ap-south-1.pooler.supabase.com:5432/postgres")
+    assert remote_args.get("sslmode") == "require"
+
+    local_args = get_db_connect_args("postgresql://postgres:pw@localhost:5432/postgres")
+    assert "sslmode" not in local_args
+
+
+def test_init_db_handle_new_user_is_hardened() -> None:
+    import inspect
+    from app.core import init_db
+
+    src = inspect.getsource(init_db.initialize_database)
+    assert "SET search_path = ''" in src
+    assert "raw_app_meta_data->>'role'" in src
+    assert "raw_user_meta_data->>'role'" not in src
 
 

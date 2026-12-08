@@ -72,7 +72,7 @@ A modern, highly decoupled, and cost-effective multi-cloud architecture:
 
 | Component | Provider / Platform | Specifications | Public URL / Access |
 |---|---|---|---|
-| **API Gateway & Backend** | **Render** Web Service | Python 3.12, Gunicorn + Uvicorn worker, Render Blueprint (`render.yaml`) | `https://smart-farming-backend.onrender.com` |
+| **API Gateway & Backend** | **Render** Web Service | Python 3.12, Gunicorn + Uvicorn worker, Render Blueprint (`render.yaml`) | `https://smart-farming-backend-kkty.onrender.com` |
 | **Unified AI Microservice** | **Hugging Face Spaces** | ZeroGPU / CPU, FastAPI + Gradio 5.16+, Port `7860` | `https://maharsh8805-smart-farming-ai.hf.space` |
 | **Web Dashboard** | **Vercel** Edge Network | React 19 + Vite 8 SPA, Tailwind CSS 4 | `https://smart-farming-dashboard.vercel.app` |
 | **Mobile Application** | **Flutter** (Android/iOS) | Dart, ChangeNotifier/InheritedNotifier state, SQLite offline queue | Standalone native APK / IPA |
@@ -388,7 +388,7 @@ Automated on merge to `main` via [`.github/workflows/deploy_ai_service.yml`](../
    - **Framework Preset:** Vite.
 
 2. **Configure Environment Variables:**
-   - `VITE_API_URL` = `https://smart-farming-backend.onrender.com`
+   - `VITE_API_URL` = `https://smart-farming-backend-kkty.onrender.com`
    - `VITE_SUPABASE_URL` = `https://<your-project-ref>.supabase.co`
    - `VITE_SUPABASE_ANON_KEY` = `<YOUR_SUPABASE_ANON_KEY>`
    *(Note: Maps use Leaflet with OpenStreetMap / Esri World Imagery; no Google Maps API key required.)*
@@ -419,13 +419,14 @@ To prevent free-tier containers on Render and Hugging Face Spaces from going to 
 
 1. Create a free account at [cron-jobs.org](https://cron-jobs.org).
 2. Configure **Cronjob #1 (Backend Keepalive):**
-   - **URL:** `https://smart-farming-backend.onrender.com/health`
+   - **URL:** `https://smart-farming-backend-kkty.onrender.com/health`
    - **Interval:** Every 10 minutes
-   - **Method:** `GET`
+   - **Method:** `GET` (or `HEAD`)
 3. Configure **Cronjob #2 (AI Microservice Keepalive):**
-   - **URL:** `https://maharsh8805-smart-farming-ai.hf.space/`
+   - **URL:** `https://maharsh8805-smart-farming-ai.hf.space/health`
    - **Interval:** Every 10 minutes
-   - **Method:** `GET`
+   - **Method:** `GET` (or `HEAD`)
+   - *(If Space is set to Private, add header `Authorization: Bearer <HF_TOKEN>`)*
 
 This zero-cost solution guarantees near-zero cold starts for agricultural users without consuming compute credits.
 

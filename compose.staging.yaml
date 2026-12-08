@@ -48,6 +48,7 @@ services:
       PROCESSED_ROOT: /app/data/processed
       AUDIO_ROOT: /app/data/audio
       SECRET_KEY: staging-secret-key-for-test-isolation-only
+      JWT_SECRET_KEY: staging-jwt-secret-for-test-isolation-only
     volumes:
       - smart-farming-staging-data:/app/data
     depends_on:

@@ -249,6 +249,8 @@ def test_translate_prediction_endpoint_success():
     def override_get_current_user():
         return "user-123"
 
+    prev_session = app.dependency_overrides.get(get_session)
+    prev_user = app.dependency_overrides.get(get_current_user)
     app.dependency_overrides[get_session] = override_get_session
     app.dependency_overrides[get_current_user] = override_get_current_user
 
@@ -278,7 +280,13 @@ def test_translate_prediction_endpoint_success():
                 assert data["cached"] is False
                 assert data["recommendation"]["immediate_action"] == "प्रभावित पौधों को अलग करें।"
     finally:
-        app.dependency_overrides.pop(get_session, None)
-        app.dependency_overrides.pop(get_current_user, None)
+        if prev_session is not None:
+            app.dependency_overrides[get_session] = prev_session
+        else:
+            app.dependency_overrides.pop(get_session, None)
+        if prev_user is not None:
+            app.dependency_overrides[get_current_user] = prev_user
+        else:
+            app.dependency_overrides.pop(get_current_user, None)
         session.close()
         Base.metadata.drop_all(bind=test_engine)

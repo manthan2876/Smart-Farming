@@ -16,11 +16,6 @@ from pathlib import Path
 from typing import Optional
 
 try:
-    import torch
-except ImportError:
-    torch = None
-
-try:
     import httpx
 except ImportError:
     httpx = None
@@ -783,7 +778,9 @@ def _get_indictrans_components():
     if _indictrans_failed:
         return None, None, None
 
-    if torch is None:
+    try:
+        import torch
+    except ImportError:
         _indictrans_failed = True
         return None, None, None
 
@@ -841,6 +838,8 @@ def _run_indictrans_batch(texts: list[str], target_lang_code: str) -> Optional[l
         return None
 
     try:
+        import torch
+
         num_beams = 2 if settings.DEVICE == "cuda" else 1
 
         if processor is not None:

@@ -188,13 +188,14 @@ def initialize_database() -> None:
                     except Exception as fkey_err:
                         logger.debug("Constraint update note for %s.%s: %s", tbl, cname, fkey_err)
 
-                # Ensure handle_new_user trigger function handles existing email accounts without duplicate key errors
+                # Ensure public.handle_new_user trigger function stays hardened while handling existing email accounts
                 try:
                     connection.execute(text("""
-                        CREATE OR REPLACE FUNCTION handle_new_user()
+                        CREATE OR REPLACE FUNCTION public.handle_new_user()
                         RETURNS trigger
                         LANGUAGE plpgsql
                         SECURITY DEFINER
+                        SET search_path = ''
                         AS $func$
                         DECLARE
                           v_role text;
@@ -204,7 +205,13 @@ def initialize_database() -> None:
                           v_location text;
                           v_existing_id text;
                         BEGIN
-                          v_role := coalesce(new.raw_user_meta_data->>'role', 'farmer');
+                          -- Security guard: Read role strictly from server-controlled raw_app_meta_data.
+                          -- Client-controlled raw_user_meta_data can NEVER set role to expert or admin.
+                          v_role := coalesce(new.raw_app_meta_data->>'role', 'farmer');
+                          IF v_role NOT IN ('farmer', 'expert', 'admin') THEN
+                            v_role := 'farmer';
+                          END IF;
+
                           v_name := coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1));
                           v_language := coalesce(new.raw_user_meta_data->>'language', 'English');
                           v_location := coalesce(new.raw_user_meta_data->>'location', 'Gujarat, India');
@@ -213,7 +220,7 @@ def initialize_database() -> None:
                           IF new.id IS NOT NULL THEN
                             SELECT id INTO v_existing_id FROM public.users WHERE id = new.id::text;
                           END IF;
-                          
+
                           IF v_existing_id IS NULL AND new.email IS NOT NULL THEN
                             SELECT id INTO v_existing_id FROM public.users WHERE lower(email) = lower(new.email);
                           END IF;
@@ -224,7 +231,6 @@ def initialize_database() -> None:
                               email = coalesce(new.email, public.users.email),
                               phone = coalesce(new.phone, public.users.phone),
                               name = coalesce(v_name, public.users.name),
-                              role = coalesce(v_role, public.users.role),
                               language = coalesce(v_language, public.users.language)
                             WHERE id = v_existing_id;
                           ELSE
@@ -249,8 +255,7 @@ def initialize_database() -> None:
                             ON CONFLICT (id) DO UPDATE SET
                               email = excluded.email,
                               phone = coalesce(excluded.phone, public.users.phone),
-                              name = coalesce(excluded.name, public.users.name),
-                              role = coalesce(excluded.role, public.users.role);
+                              name = coalesce(excluded.name, public.users.name);
                           END IF;
 
                           IF v_role = 'farmer' THEN

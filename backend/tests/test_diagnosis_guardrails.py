@@ -136,11 +136,19 @@ fake_session = FakeBatch2Session()
 @pytest.fixture(autouse=True)
 def batch2_overrides(monkeypatch):
     monkeypatch.setattr("app.main.initialize_database", lambda: None)
+    prev_session = app.dependency_overrides.get(get_session)
+    prev_user = app.dependency_overrides.get(get_current_user)
     app.dependency_overrides[get_session] = lambda: fake_session
     app.dependency_overrides[get_current_user] = lambda: "farmer-1"
     yield
-    app.dependency_overrides.pop(get_session, None)
-    app.dependency_overrides.pop(get_current_user, None)
+    if prev_session is not None:
+        app.dependency_overrides[get_session] = prev_session
+    else:
+        app.dependency_overrides.pop(get_session, None)
+    if prev_user is not None:
+        app.dependency_overrides[get_current_user] = prev_user
+    else:
+        app.dependency_overrides.pop(get_current_user, None)
 
 
 # ── 1. Unsupported Crop Gate Tests ─────────────────────────────────────────────

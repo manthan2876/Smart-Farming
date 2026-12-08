@@ -56,18 +56,25 @@ jobs:
           find hf_mirror -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
           find hf_mirror -type f -name "*.pyc" -delete 2>/dev/null || true
 
-          for dir in core routers vision_engine training; do
+          for dir in core routers vision_engine training ui cache; do
             if [ -d "ai_service/$dir" ]; then
               rsync -rlt --delete --exclude="__pycache__" --exclude="*.pyc" "ai_service/$dir/" "hf_mirror/$dir/"
             fi
           done
 
-          # Synchronize labels and configs without overwriting LFS model weights
+          # Synchronize labels, configs, and any new LFS model weights without clobbering existing promoted weights
           mkdir -p hf_mirror/models
           find ai_service/models -type f \( -name "*.json" -o -name "*.csv" -o -name "*.png" -o -name "*.yaml" \) | while read -r file; do
             rel_path="${file#ai_service/models/}"
             mkdir -p "$(dirname "hf_mirror/models/$rel_path")"
             cp "$file" "hf_mirror/models/$rel_path"
+          done
+          find ai_service/models -type f \( -name "*.pth" -o -name "*.pt" \) | while read -r file; do
+            rel_path="${file#ai_service/models/}"
+            if [ ! -f "hf_mirror/models/$rel_path" ]; then
+              mkdir -p "$(dirname "hf_mirror/models/$rel_path")"
+              cp "$file" "hf_mirror/models/$rel_path"
+            fi
           done
 
           cd hf_mirror
@@ -92,6 +99,6 @@ jobs:
         run: |
           echo "Polling Hugging Face Space health endpoint..."
           sleep 10
-          curl --fail --retry 6 --retry-delay 10 --max-time 30 https://Maharsh8805-smart-farming-ai.hf.space/health || {
+          curl --fail --retry 6 --retry-delay 10 --max-time 30 https://maharsh8805-smart-farming-ai.hf.space/health || {
             echo "::warning::Space health check returned non-200 or timed out. Space container may still be building."
           }

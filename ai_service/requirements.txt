@@ -10,7 +10,7 @@ pyyaml>=6.0.3
 
 # Vision & Machine Learning Stack (torch <= 2.13.0 required for Hugging Face ZeroGPU compatibility)
 torch>=2.2.0,<=2.13.0
-torchvision>=0.17.0
+torchvision>=0.17.0,<0.29.0  # Compatible with torch <= 2.13.0 and Python 3.10 on Hugging Face Spaces
 timm>=1.0.30
 ultralytics>=8.4.192
 opencv-python-headless>=4.10.0
@@ -20,7 +20,7 @@ pillow>=10.4.0
 
 # NLP, Translation & Local LLMs
 transformers>=4.44.0,<=5.20.2  # Python 3.10 compatibility for Hugging Face Spaces (>=5.21 requires Python >=3.11)
-accelerate>=0.30.0
+accelerate>=0.30.0,<1.16.0  # Python 3.10 compatibility for Hugging Face Spaces (>=1.16 requires Python >=3.11)
 sentencepiece>=0.2.3
 sacremoses>=0.1.1
 indictranstoolkit>=1.1.1
@@ -29,7 +29,7 @@ huggingface_hub>=0.28.0,<=2.2.0  # Python 3.10 compatibility for Hugging Face Sp
 # Audio & Speech (Neural Indian Voices)
 edge-tts>=7.3.1
 soundfile>=0.12.1
-scipy>=1.13.0
+scipy>=1.13.0,<1.16.0  # Python 3.10 compatibility for Hugging Face Spaces (>=1.16 requires Python >=3.11)
 
 # LLM Advisory Synthesis (Llama-3.3-70B Flagship)
 groq>=0.9.0

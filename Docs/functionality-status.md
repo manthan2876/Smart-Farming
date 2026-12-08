@@ -306,7 +306,7 @@ The web frontend is a functional multi-role application on Vercel with a shared 
 
 **Known gaps:**
 
-- The pipeline prediction path (`predict.py`) has a hardcoded default fallback to Warsaw coordinates (52.2297, 21.0122) when form parameters are omitted by clients.
+- ~~The pipeline prediction path (`predict.py`) has a hardcoded default fallback to Warsaw coordinates (52.2297, 21.0122) when form parameters are omitted by clients.~~ **Done** — `predict.py` resolves plot -> farm -> `settings.DEFAULT_LAT`/`DEFAULT_LON` (`21.7645, 72.1519`, Gujarat, India).
 - `fetch_weather()` in the standalone pipeline context does not query the Upstash Redis weather cache before making an HTTP request (only the `GET /weather` endpoint checks the Redis cache).
 - No 5-day extended forecast visualization in the web frontend.
 
@@ -319,7 +319,7 @@ The web frontend is a functional multi-role application on Vercel with a shared 
 **What to improve:**
 
 - Unify pipeline weather fetching with the Upstash Redis cache `sf:weather:{lat}:{lon}` to eliminate redundant external API calls during predictions.
-- Remove the Warsaw default from `predict.py` form parameters; require coordinates or use the authenticated farmer's registered farm location.
+- ~~Remove the Warsaw default from `predict.py` form parameters; require coordinates or use the authenticated farmer's registered farm location.~~ **Done** — `predict.py` now defaults form coordinates to `None` and resolves Plot -> Farm -> `settings.DEFAULT_LAT`/`DEFAULT_LON` (Gujarat, India).
 - Add extended 5-day forecast display to the web weather dashboard.
 - Add tests for provider timeout, malformed response, and missing API key.
 
@@ -1612,7 +1612,7 @@ The web frontend is a functional multi-role application on Vercel with a shared 
 2. Merge approved feedback corrections into the public prediction result.
 3. ~~Fix expert review severity parsing (accept numeric strings).~~ **Done** — regex extraction is tested and verified in `test_features_extended.py`.
 4. Add server-side filters to `GET /history` (date range, crop, disease, status, plot).
-5. ~~Remove hardcoded Warsaw default coordinates from `GET /weather`.~~ **Done** — `weather.py` now resolves coordinates from the user's farm profile or requires explicit `lat`/`lon`. Remove the dev Warsaw default in `predict.py` form parameters.
+5. ~~Remove hardcoded Warsaw default coordinates from `GET /weather` and `predict.py`.~~ **Done** — `weather.py` resolves coordinates from the user's farm profile or requires explicit `lat`/`lon`, and `predict.py` resolves Plot -> Farm -> `settings.DEFAULT_LAT`/`DEFAULT_LON` (`21.7645, 72.1519`).
 6. Build the full MLOps retraining loop once dataset export is validated end-to-end.
 
 ---
