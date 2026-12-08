@@ -26,7 +26,7 @@ slowapi>=0.1.9
 sqlalchemy>=2.1.5
 alembic>=1.14.0
 psycopg2-binary>=2.9.13
-psycopg[binary]>=3.3.6
+psycopg[binary]>=3.3.9
 
 # Authentication & Security
 PyJWT>=2.15.0
