@@ -59,6 +59,8 @@ updates:
         versions: [">= 5.21.0"]
       - dependency-name: "python-multipart"
         versions: [">= 0.0.34"]
+      - dependency-name: "uvicorn"
+        versions: [">= 0.55.0"]
 
   - package-ecosystem: pub
     directory: /mobile
@@ -69,6 +71,9 @@ updates:
     directory: /backend
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "python"
+        versions: [">= 3.13"]
 
   - package-ecosystem: docker
     directory: /frontend
