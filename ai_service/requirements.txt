@@ -16,7 +16,7 @@ ultralytics>=8.4.229
 opencv-python-headless>=4.11.0.86,<5.0.0  # opencv >=5 requires numpy >=2.0, conflicting with numpy <2.0.0
 albumentations>=2.0.8
 numpy>=1.26.4,<2.0.0
-pillow>=10.4.0,<12.0.0  # gradio 5.x requires pillow <12.0
+pillow>=11.3.0,<12.0.0  # gradio 5.x requires pillow <12.0
 
 # NLP, Translation & Local LLMs
 transformers<=5.20.2,>=5.20.2  # Python 3.10 compatibility for Hugging Face Spaces (>=5.21 requires Python >=3.11)
