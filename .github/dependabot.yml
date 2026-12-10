@@ -29,6 +29,9 @@ updates:
     directory: /backend
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "fastapi"
+        versions: [">= 0.165.1, <= 0.165.2"]
 
   - package-ecosystem: pip
     directory: /ai_service
@@ -61,6 +64,8 @@ updates:
         versions: [">= 0.0.34"]
       - dependency-name: "uvicorn"
         versions: [">= 0.55.0"]
+      - dependency-name: "fastapi"
+        versions: [">= 0.163.0"]
 
   - package-ecosystem: pub
     directory: /mobile
