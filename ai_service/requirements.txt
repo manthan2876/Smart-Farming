@@ -24,7 +24,7 @@ accelerate>=1.15.0,<1.16.0  # Python 3.10 compatibility for Hugging Face Spaces 
 sentencepiece>=0.2.3
 sacremoses>=0.2.0
 indictranstoolkit>=1.1.1
-huggingface_hub>=1.31.0,<2.0.0  # Satisfies transformers <=5.20.2 (>=1.31.0) and Space base datasets (<2.0)
+huggingface_hub>=1.33.0,<2.0.0  # Satisfies transformers <=5.20.2 (>=1.31.0) and Space base datasets (<2.0)
 
 # Audio & Speech (Neural Indian Voices)
 edge-tts>=7.4.2
