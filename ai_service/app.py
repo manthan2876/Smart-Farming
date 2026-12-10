@@ -8,10 +8,8 @@ from __future__ import annotations
 
 import logging
 import os
-import re
 import sys
 from pathlib import Path
-from typing import Any
 
 # Add current directory to sys.path so modules resolve cleanly
 CURRENT_DIR = Path(__file__).resolve().parent
@@ -48,6 +46,9 @@ from ui.gradio_handlers import (
 import gradio as gr
 
 
+logger = logging.getLogger("smart_farming_app")
+
+
 def _patch_gradio_json_schema() -> None:
     """Guard gradio_client against boolean JSON schemas (additionalProperties: true/false)."""
     try:
@@ -63,13 +64,12 @@ def _patch_gradio_json_schema() -> None:
 
             _safe_parse._sf_patched = True  # type: ignore[attr-defined]
             _gc_utils._json_schema_to_python_type = _safe_parse
-    except Exception:
-        pass
+    except Exception as exc:
+        # Optional patch for gradio_client; continue startup if package API differs.
+        logger.debug("Skipping gradio_client schema patch: %s", exc)
 
 
 _patch_gradio_json_schema()
-
-logger = logging.getLogger("smart_farming_app")
 
 START_TIME = time.time()
 
@@ -122,14 +122,13 @@ async def security_middleware(request: Request, call_next):
     return await call_next(request)
 
 
-@fastapi_app.api_route("/health", methods=["GET", "HEAD"])
-def root_health(request: Request):
-    if request.method == "HEAD":
-        return Response(status_code=200)
+def _collect_health_diagnostics() -> dict[str, object]:
+    """Collect active microservice runtime and model-cache diagnostics."""
     uptime_sec = round(time.time() - START_TIME, 1)
     rss_mb = 0.0
     try:
         import resource
+
         rss_mb = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
     except Exception:
         # resource module or ru_maxrss may be unavailable on non-Unix platforms
@@ -138,6 +137,7 @@ def root_health(request: Request):
     cache_stats = {}
     try:
         from vision_engine.loader import get_cache_stats
+
         cache_stats = get_cache_stats()
     except Exception:
         # Model cache stats collection failure is non-fatal for health status check
@@ -152,6 +152,15 @@ def root_health(request: Request):
         "uptime_seconds": uptime_sec,
         "memory_rss_mb": rss_mb,
         "model_cache": cache_stats,
+    }
+
+
+@fastapi_app.api_route("/health", methods=["GET", "HEAD"])
+def root_health(request: Request):
+    if request.method == "HEAD":
+        return Response(status_code=200)
+    return {
+        **_collect_health_diagnostics(),
         "routes": {
             "vision": "/vision/predict",
             "translation": "/translation/translate",
@@ -206,31 +215,7 @@ fastapi_app.add_api_route("/synthesize", synthesize_speech, methods=["POST"], ta
 
 def run_health_gradio():
     """Returns active microservice health diagnostics."""
-    uptime_sec = round(time.time() - START_TIME, 1)
-    rss_mb = 0.0
-    try:
-        import resource
-
-        rss_mb = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
-    except Exception:
-        pass
-    cache_stats = {}
-    try:
-        from vision_engine.loader import get_cache_stats
-
-        cache_stats = get_cache_stats()
-    except Exception:
-        pass
-    return {
-        "service": "smart-farming-ai",
-        "status": "active",
-        "version": settings.VERSION,
-        "device": settings.DEVICE,
-        "cpu_threads": settings.CPU_THREADS,
-        "uptime_seconds": uptime_sec,
-        "memory_rss_mb": rss_mb,
-        "model_cache": cache_stats,
-    }
+    return _collect_health_diagnostics()
 
 
 # ==============================================================================
@@ -561,7 +546,7 @@ def build_gradio_ui():
 """
         )
 
-        with gr.Tabs() as main_tabs:
+        with gr.Tabs():
             # ----------------------------------------------------------------------
             # TAB 1: 📋 Model Card & Space Overview
             # ----------------------------------------------------------------------
