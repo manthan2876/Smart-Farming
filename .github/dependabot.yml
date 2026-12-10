@@ -46,7 +46,7 @@ updates:
       - dependency-name: "pydantic-settings"
         versions: [">= 2.16.0"]
       - dependency-name: "opencv-python-headless"
-        versions: [">= 5.0.0"]
+        versions: [">= 4.12.0"]
       - dependency-name: "gradio"
         versions: [">= 6.0.0"]
       - dependency-name: "pydantic"
@@ -55,6 +55,10 @@ updates:
         versions: [">= 2.0.0"]
       - dependency-name: "pillow"
         versions: [">= 12.0.0"]
+      - dependency-name: "transformers"
+        versions: [">= 5.21.0"]
+      - dependency-name: "python-multipart"
+        versions: [">= 0.0.34"]
 
   - package-ecosystem: pub
     directory: /mobile
