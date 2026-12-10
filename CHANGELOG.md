@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.0] - 2026-12-10
+
+### Database & Security Hardening
+- Added Alembic migration `0004_enable_rls` enabling PostgreSQL Row Level Security (RLS) across all `public` schema tables (with `service_role` full-access policies on Supabase and default-deny for `anon`/`authenticated` Data API roles), mirrored in `init_db.py` and `backend/scripts/setup_supabase_auth.sql`.
+- Hardened `public.handle_new_user()` trigger security (`SET search_path = ''`, reading role strictly from `raw_app_meta_data`), clamped `DEBUG=False` in production/staging settings, enforced `sslmode=require` on remote PostgreSQL connections, and preserved `Secure; SameSite=None` refresh cookies in staging.
+- Added `SECRET_KEY` to `render.yaml` and `JWT_SECRET_KEY` to `compose.staging.yaml`, and verified zero open CodeQL alerts (`py/unused-import`, `py/empty-except`) and zero `pip-audit`/`npm audit` vulnerabilities.
+
+### AI Service & Hugging Face Space Stability
+- Refactored Gradio UI formatting and ZeroGPU handlers into `ai_service/ui/gradio_handlers.py`, fixed CORS (`allow_credentials=False`), enabled `gr.mount_gradio_app(..., path="/", ssr_mode=False)`, added `HEAD /` and `HEAD /health`, fixed `/warmup` label paths, and deferred `torch`/`timm`/`albumentations`/`cv2` imports until inference.
+- Fixed the Gradio `5.16.0` / `gradio_client 1.7.0` `500` schema `TypeError` by pinning `pydantic<=2.10.6` and guarding boolean JSON schemas in `ai_service/app.py`, while resolving the `huggingface_hub` / `datasets` dependency conflict and pinning Python `3.10.13` + `numpy<2.0` constraints.
+
+### CI/CD, Mobile & Environment Alignment
+- Scoped `ci.yml`, `codeql.yml`, `db_migration.yml`, and `deploy_ai_service.yml` workflows to trigger only when relevant code paths change, with per-job change detection.
+- Aligned backend URLs (`https://smart-farming-backend-kkty.onrender.com`), bucket names (`smart-farming-data-dev`), Gujarat default coordinates (`21.7645, 72.1519`), `CSPIT, CHARUSAT University` branding, and Apache-2.0 license consistency across docs, env templates, and i18n catalogs.
+- Synced mobile backend fallback configuration, Android network permissions, OpenAPI TypeScript/Dart contracts, and bumped mobile version to `1.1.0+2`.
+- Updated Dependabot constraints across backend, frontend, AI service, Docker, and Docker Compose.
+
 ## [1.0.0] - 2026-10-27
 
 ### Security Hardening & Zero CodeQL Alerts
