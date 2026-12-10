@@ -61,7 +61,7 @@ updates:
       - dependency-name: "transformers"
         versions: [">= 5.21.0"]
       - dependency-name: "python-multipart"
-        versions: [">= 0.0.34"]
+        versions: [">= 0.0.33"]
       - dependency-name: "uvicorn"
         versions: [">= 0.55.0"]
       - dependency-name: "fastapi"
