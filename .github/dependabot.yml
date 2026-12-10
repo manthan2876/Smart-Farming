@@ -51,7 +51,7 @@ updates:
       - dependency-name: "opencv-python-headless"
         versions: [">= 4.12.0"]
       - dependency-name: "gradio"
-        versions: [">= 5.17.0"]
+        versions: ["> 5.16.0"]
       - dependency-name: "pydantic"
         versions: [">= 2.11.0"]
       - dependency-name: "huggingface_hub"
@@ -65,7 +65,9 @@ updates:
       - dependency-name: "uvicorn"
         versions: [">= 0.55.0"]
       - dependency-name: "fastapi"
-        versions: [">= 0.163.0"]
+        versions: [">= 0.162.6"]
+      - dependency-name: "numpy"
+        versions: [">= 2.0.0"]
 
   - package-ecosystem: pub
     directory: /mobile
