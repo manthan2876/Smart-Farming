@@ -14,7 +14,7 @@
     "api:types": "npm --prefix ../tools/openapi-codegen run generate"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.0",
+    "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.6",
     "@types/leaflet": "^1.9.23",
     "@vercel/analytics": "^2.0.1",
