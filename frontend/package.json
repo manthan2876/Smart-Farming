@@ -19,7 +19,7 @@
     "@types/leaflet": "^1.9.23",
     "@vercel/analytics": "^2.0.1",
     "browser-image-compression": "^2.0.2",
-    "es-toolkit": "^1.53.2",
+    "es-toolkit": "^1.54.0",
     "idb-keyval": "^6.3.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.88.0",
